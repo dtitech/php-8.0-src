@@ -14,10 +14,10 @@ if (!$broker) {
     exit;
 }
 
-if (!enchant_broker_list_dicts($broker)) {
+if (!enchant_broker_dict_exists($broker, "en")) {
     @enchant_broker_free($broker);
 
-    echo "skip: No broker dicts installed\n";
+    echo "skip: No en dictionary installed\n";
 }
 
 @enchant_broker_free($broker);
