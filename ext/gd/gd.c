@@ -833,6 +833,12 @@ PHP_FUNCTION(imagetruecolortopalette)
 		RETURN_THROWS();
 	}
 
+#ifndef HAVE_GD_BUNDLED
+	/* Preserve PHP's historical palette conversion behavior regardless of
+	 * whether the system libgd was built with libimagequant support. */
+	gdImageTrueColorToPaletteSetMethod(im, GD_QUANT_JQUANT, 0);
+#endif
+
 	if (gdImageTrueColorToPalette(im, dither, (int)ncolors)) {
 		RETURN_TRUE;
 	} else {
