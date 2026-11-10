@@ -17,6 +17,7 @@ session.upload_progress.freq=0
 session.save_handler=files
 --SKIPIF--
 <?php include('skipif.inc'); ?>
+<?php die('skip session upload progress is disabled by 0137-Avoid-state-corruption-via-bailout.patch'); ?>
 --COOKIE--
 PHPSESSID=_
 --POST_RAW--
