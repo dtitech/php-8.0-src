@@ -3,6 +3,7 @@ Bug #71917: openssl_open() returns junk on envelope < 16 bytes
 --SKIPIF--
 <?php
 if (!extension_loaded("openssl")) die("skip openssl not loaded");
+if (@openssl_encrypt('', 'rc4', 'key', OPENSSL_RAW_DATA) === false) die('skip rc4 not available');
 ?>
 --FILE--
 <?php

@@ -3,6 +3,7 @@ Bug #72362: OpenSSL Blowfish encryption is incorrect for short keys
 --SKIPIF--
 <?php
 if (!extension_loaded("openssl")) die("skip openssl not loaded");
+if (@openssl_encrypt('', 'bf-ecb', 'key', OPENSSL_RAW_DATA) === false) die('skip bf-ecb not available');
 ?>
 --FILE--
 <?php
