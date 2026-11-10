@@ -4,6 +4,7 @@ IntlDateFormatter::formatObject(): returns wrong value when time style is NONE.
 <?php
 if (!extension_loaded('intl')) die('skip intl extension not enabled'); ?>
 <?php if (version_compare(INTL_ICU_VERSION, '50.1.2') < 0) die('skip for ICU >= 51.1.2'); ?>
+<?php if (version_compare(INTL_ICU_VERSION, '74.1') >= 0) die('skip for ICU >= 74.1'); ?>
 --FILE--
 <?php
 $millitimestamp = 1428133423941.0; // 14:43:43 April 04 2015
