@@ -13,6 +13,7 @@ if(substr(PHP_OS, 0, 3) == 'WIN' ) {
 --FILE--
 <?php
 $php = getenv('TEST_PHP_EXECUTABLE');
+$ini = getenv('TEST_PHP_EXTRA_ARGS');
 
 $codes = array();
 
@@ -54,16 +55,16 @@ EOT;
 foreach ($codes as $key => $code) {
     echo "\n--------------\nSnippet no. $key:\n--------------\n";
     $code = escapeshellarg($code);
-    echo `echo $code | "$php" -a`, "\n";
+    echo `echo $code | "$php" $ini -a`, "\n";
 }
 
 echo "\nDone\n";
 ?>
---EXPECT--
+--EXPECTF--
 --------------
 Snippet no. 1:
 --------------
-Interactive shell
+Interactive %s
 
 Hello world
 
@@ -71,7 +72,7 @@ Hello world
 --------------
 Snippet no. 2:
 --------------
-Interactive shell
+Interactive %s
 
 multine
 single
@@ -81,7 +82,7 @@ quote
 --------------
 Snippet no. 3:
 --------------
-Interactive shell
+Interactive %s
 
 Here
 comes
@@ -92,7 +93,7 @@ doc
 --------------
 Snippet no. 4:
 --------------
-Interactive shell
+Interactive %s
 
 Done
 
@@ -100,7 +101,7 @@ Done
 --------------
 Snippet no. 5:
 --------------
-Interactive shell
+Interactive %s
 
 
 Parse error: Unmatched ')' in php shell code on line 1
