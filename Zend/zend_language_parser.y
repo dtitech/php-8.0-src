@@ -20,7 +20,6 @@
 */
 
 %code top {
-#include <string.h>
 #include "zend.h"
 #include "zend_list.h"
 #include "zend_globals.h"

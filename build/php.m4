@@ -1753,7 +1753,7 @@ dnl required version MIN-VERSION and doesn't match any of the blank separated
 dnl list of excluded versions EXCLUDED-VERSION (for example "3.0 3.2").
 dnl
 AC_DEFUN([PHP_PROG_BISON], [
-  AC_CHECK_PROG(YACC, bison, bison)
+  AC_CHECK_PROG([YACC], [bison], [bison])
 
   ifelse($1,,php_bison_required_version='',php_bison_required_version="$1")
   ifelse($2,,php_bison_excluded_versions='none',php_bison_excluded_versions="$2")
@@ -1768,7 +1768,7 @@ AC_DEFUN([PHP_PROG_BISON], [
     ac_IFS=$IFS; IFS="."
     set $php_bison_version
     IFS=$ac_IFS
-    php_bison_num=`expr [$]{1:-0} \* 10000 + [$]{2:-0} \* 100 + [$]{3:-0}`
+    php_bison_num=$(expr [$]{1:-0} \* 10000 + [$]{2:-0} \* 100 + [$]{3:-0})
     php_bison_branch="[$]1.[$]2"
     php_bison_check=ok
 
@@ -1778,7 +1778,7 @@ AC_DEFUN([PHP_PROG_BISON], [
       ac_IFS=$IFS; IFS="."
       set $php_bison_required_version
       IFS=$ac_IFS
-      php_bison_required_num=`expr [$]{1:-0} \* 10000 + [$]{2:-0} \* 100 + [$]{3:-0}`
+      php_bison_required_num=$(expr [$]{1:-0} \* 10000 + [$]{2:-0} \* 100 + [$]{3:-0})
       php_bison_required_version="$php_bison_required_version or later"
 
       if test -z "$php_bison_num" || test "$php_bison_num" -lt "$php_bison_required_num"; then
@@ -1804,72 +1804,59 @@ AC_DEFUN([PHP_PROG_BISON], [
   case $php_bison_check in
     ""|invalid[)]
       if test ! -f "$abs_srcdir/Zend/zend_language_parser.h" || test ! -f "$abs_srcdir/Zend/zend_language_parser.c"; then
-        AC_MSG_ERROR([bison $php_bison_required_version is required to generate PHP parsers (excluded versions: $php_bison_excluded_versions).])
+        AC_MSG_ERROR(m4_text_wrap([
+          bison $php_bison_required_version or newer is required to generate PHP
+          parsers (excluded versions: $php_bison_excluded_versions).
+        ]))
       fi
 
       YACC="exit 0;"
       ;;
   esac
 
-  PHP_SUBST(YACC)
+  PHP_SUBST([YACC])
 ])
 
 dnl
-dnl PHP_PROG_RE2C([MIN-VERSION])
+dnl PHP_PROG_RE2C([min-version], [options])
 dnl
 dnl Search for the re2c and optionally check if version is at least the minimum
-dnl required version MIN-VERSION.
+dnl required version "min-version". The blank-or-newline-separated "options" are
+dnl the re2c command-line flags substituted into a Makefile variable RE2C_FLAGS
+dnl which can be added to all re2c invocations.
 dnl
 AC_DEFUN([PHP_PROG_RE2C],[
-  AC_CHECK_PROG(RE2C, re2c, re2c)
-
-  ifelse($1,,php_re2c_required_version='',php_re2c_required_version="$1")
-
-  if test -n "$RE2C"; then
+  AC_CHECK_PROG([RE2C], [re2c], [re2c])
+  
+  php_re2c_check=
+  AS_VAR_IF([RE2C],,, [
     AC_MSG_CHECKING([for re2c version])
 
     php_re2c_version=$($RE2C --version | cut -d ' ' -f 2 2>/dev/null)
-    if test -z "$php_re2c_version"; then
-      php_re2c_version=0.0.0
-    fi
-    ac_IFS=$IFS; IFS="."
-    set $php_re2c_version
-    IFS=$ac_IFS
-    php_re2c_num=`expr [$]{1:-0} \* 10000 + [$]{2:-0} \* 100 + [$]{3:-0}`
+
     php_re2c_check=ok
+    AS_VERSION_COMPARE([$php_re2c_version], [$1],
+      [php_re2c_check=invalid])
 
-    if test -z "$php_re2c_required_version" && test -z "$php_re2c_num"; then
-      php_re2c_check=invalid
-    elif test -n "$php_re2c_required_version"; then
-      ac_IFS=$IFS; IFS="."
-      set $php_re2c_required_version
-      IFS=$ac_IFS
-      php_re2c_required_num=`expr [$]{1:-0} \* 10000 + [$]{2:-0} \* 100 + [$]{3:-0}`
-      php_re2c_required_version="$php_re2c_required_version or later"
+    AS_VAR_IF([php_re2c_check], [invalid],
+      [AC_MSG_RESULT([$php_re2c_version (too old)])],
+      [AC_MSG_RESULT([$php_re2c_version (ok)])])
+  ])
 
-      if test -z "$php_re2c_num" || test "$php_re2c_num" -lt "$php_re2c_required_num"; then
-        php_re2c_check=invalid
-      fi
-    fi
-
-    if test "$php_re2c_check" != "invalid"; then
-      AC_MSG_RESULT([$php_re2c_version (ok)])
-    else
-      AC_MSG_RESULT([$php_re2c_version])
-    fi
-  fi
-
-  case $php_re2c_check in
-    ""|invalid[)]
-      if test ! -f "$abs_srcdir/Zend/zend_language_scanner.c"; then
-        AC_MSG_ERROR([re2c $php_re2c_required_version is required to generate PHP lexers.])
-      fi
+  AS_CASE([$php_re2c_check],
+    [""|invalid], [
+      AS_IF([test ! -f "$abs_srcdir/Zend/zend_language_scanner.c"], [
+        AC_MSG_ERROR(m4_text_wrap([
+          re2c $1 or newer is required to generate PHP lexers.
+        ]))
+      ])
 
       RE2C="exit 0;"
-      ;;
-  esac
+    ])
 
-  PHP_SUBST(RE2C)
+  PHP_SUBST([RE2C])
+  AS_VAR_SET([RE2C_FLAGS], m4_normalize(["$2"]))
+  PHP_SUBST([RE2C_FLAGS])
 ])
 
 dnl ----------------------------------------------------------------------------
