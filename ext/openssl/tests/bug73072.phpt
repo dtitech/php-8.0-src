@@ -7,12 +7,14 @@ if (!function_exists("proc_open")) die("skip no proc_open");
 ?>
 --FILE--
 <?php
+$certFile = __DIR__ . DIRECTORY_SEPARATOR . 'sni_server_domain1.pem.tmp';
+$cacertFile = __DIR__ . DIRECTORY_SEPARATOR . 'sni_server_ca.pem.tmp';
+
 $serverCode = <<<'CODE'
     $flags = STREAM_SERVER_BIND|STREAM_SERVER_LISTEN;
     $ctx = stream_context_create(['ssl' => [
-        'local_cert' => __DIR__ . '/domain1.pem',
         'SNI_server_certs' => [
-            "domain1.com" => __DIR__ . "/sni_server_domain1.pem",
+            "domain1.com" => __DIR__ . "/sni_server_domain1.pem.tmp",
             "domain2.com" => __DIR__ . "/not_existing.pem",
         ]
     ]]);
@@ -28,7 +30,7 @@ CODE;
 $clientCode = <<<'CODE'
     $flags = STREAM_CLIENT_CONNECT;
     $ctxArr = [
-        'cafile' => __DIR__ . '/sni_server_ca.pem',
+        'cafile' => __DIR__ . '/sni_server_ca.pem.tmp',
         'capture_peer_cert' => true
     ];
 
@@ -39,8 +41,18 @@ $clientCode = <<<'CODE'
     @stream_socket_client("tls://127.0.0.1:64322", $errno, $errstr, 1, $flags, $ctx);
 CODE;
 
+include 'CertificateGenerator.inc';
+$certificateGenerator = new CertificateGenerator();
+$certificateGenerator->saveCaCert($cacertFile);
+$certificateGenerator->saveNewCertAsFileWithKey('domain1.com', $certFile);
+
 include 'ServerClientTestCase.inc';
 ServerClientTestCase::getInstance()->run($clientCode, $serverCode);
+?>
+--CLEAN--
+<?php
+@unlink(__DIR__ . DIRECTORY_SEPARATOR . 'sni_server_domain1.pem.tmp');
+@unlink(__DIR__ . DIRECTORY_SEPARATOR . 'sni_server_ca.pem.tmp');
 ?>
 --EXPECT--
 done
