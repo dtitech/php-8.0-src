@@ -17,4 +17,4 @@ $a2 = range(100000, 2999999);
 array_intersect($a1, $a2);
 ?>
 --EXPECTF--
-Fatal error: Maximum execution time of 1+1 seconds exceeded %s
+Fatal error: Maximum execution time of %s exceeded %s

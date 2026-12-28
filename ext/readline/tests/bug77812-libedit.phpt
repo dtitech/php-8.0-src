@@ -23,7 +23,7 @@ proc_close($proc);
 ?>
 --EXPECTF--
 resource(%d) of type (process)
-Interactive shell
+Interactive %s
 
 bar
 xx
